@@ -1,6 +1,9 @@
-/*------------------------------- Starter Code -------------------------------*/
+/* eslint-disable no-console */
+/* eslint-disable no-use-before-define */
+/* ------------------------------- Starter Code -------------------------------*/
 
 const dotenv = require('dotenv');
+
 dotenv.config();
 const mongoose = require('mongoose');
 
@@ -11,7 +14,7 @@ const connect = async () => {
 
   // Call the runQueries function, which will eventually hold functions to work
   // with data in our db.
-  await runQueries()
+  await runQueries();
 
   // Disconnect our app from MongoDB after our queries run.
   await mongoose.disconnect();
@@ -22,9 +25,9 @@ const connect = async () => {
 };
 
 const runQueries = async () => {
-  console.log('Queries running.')
+  console.log('Queries running.');
   // The functions calls to run queries in our db will go here as we write them.
 };
 
-connect()
-/*------------------------------ Query Functions -----------------------------*/
+connect();
+/* ------------------------------ Query Functions -----------------------------*/

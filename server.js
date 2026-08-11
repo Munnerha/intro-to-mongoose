@@ -1,56 +1,86 @@
-require('dotenv').config();
+/* eslint-disable prefer-destructuring */
 const express = require('express');
 const morgan = require('morgan');
 
 const app = express();
 
+const Todo = require('./models/todo');
+
 app.use(morgan('dev'));
 
-const mongoose = require('mongoose');
-const Todo = require('./todo');
-
-mongoose.connect(process.env.MONGODB_URI);
-
-mongoose.connection.on("connected", () => {
-    console.log(`Connected to MongoDB ${mongoose.connection.name}.`);
-});
-
-app.get('/home', (req, res) => {
+app.get('/', (req, res) => {
   res.send('<h1>Hello World</h1>');
 });
-app.get('/create-todo', async (req,res) => {
-try { 
-  const todoData= {
-text:"BORING",
-isComplete:false,
-};
-const newTodo= await Todo.create(todoData);
-res.send(newTodo);
- } catch(error) {
-  console.log("The error is ", error.message);
-}
-});
-app.get('/todos' , async (req,res) => {
+
+app.get('/create-todo', async (req, res) => {
   try {
-  const allTodos= await Todo.find();
-  res.send(allTodos);
-  } catch (error) {
-    console.log("The error is ", error.message);
+    const todoData = {
+      text: `Learn JS ${Math.ceil(Math.random() * 10)}`,
+      isComplete: !!(Math.ceil(Math.random() * 10) % 2),
+    };
+
+    const newTodo = await Todo.create(todoData);
+
+    res.send(newTodo);
+  } catch (err) {
+    console.log(err);
   }
 });
-app.get('/nah' , async (req,res) => {
+
+app.get('/todos', async (req, res) => {
   try {
-    let AllTodos=null;
-  const isComplete=req.query.isComplete;
-  if (isComplete===true) {
-  const allTodos=await Todo.find( {
-   isComplete:true,
-  });
-  } else {
-   const allTodos=await Todo.find();
+    let allTodos = null;
+    const isComplete = req.query.isComplete;
+
+    if (isComplete === 'true') {
+      allTodos = await Todo.find({
+        isComplete: true,
+      });
+    } else {
+      allTodos = await Todo.find();
+    }
+    res.send(allTodos);
+  } catch (err) {
+    console.log(err);
   }
-  } catch (error) {
-    console.log("The error is ", error.message);
+});
+
+app.get('/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const todo = await Todo.findById(id);
+
+    res.send(todo);
+  } catch (err) {
+    console.log(err);
+  }
+});
+
+app.get('/:id/edit', async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const payload = {
+      text: `Learn JS AND HTML ${Math.ceil(Math.random() * 10)}`,
+      isComplete: !!(Math.ceil(Math.random() * 10) % 2),
+    };
+
+    const updatedTodo = await Todo.findByIdAndUpdate(id, payload, { new: true });
+
+    res.send(updatedTodo);
+  } catch (err) {
+    console.log(err);
+  }
+});
+
+app.get('/:id/delete', async (req, res) => {
+  try {
+    const id = req.params.id;
+    await Todo.findByIdAndDelete(id);
+    res.send({ id: `${id}: deleted ` });
+  } catch (err) {
+    console.log(err);
   }
 });
 
