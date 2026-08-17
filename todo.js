@@ -12,9 +12,26 @@ const connect = async () => {
 }
 
 connect();
-const todoSchema=new mongoose.Schema({
-    text:String,
-    isComplete:Boolean,
+
+
+//Schemas
+
+
+//Embeded
+const subTaskSchema = new mongoose.Schema({
+    text: String,
+    isComplete: Boolean,
 });
+
+//main
+const todoSchema=new mongoose.Schema({
+    text: String,
+    isComplete: Boolean,
+    subTasks: [subTaskSchema],
+});
+
+//init the model
 const Todo=mongoose.model('Todo', todoSchema);
+
+//share the model with the application 
 module.exports=Todo;
